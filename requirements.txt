@@ -2,5 +2,8 @@ requests
 pandas
 openpyxl
 geopandas
-psycopg2
-airflow
+psycopg2-binary
+
+# Apache Airflow wird nicht lokal über diese Datei installiert.
+# Der DAG (dags/labour_market_pipeline.py) läuft in einer separaten
+# Airflow-Umgebung (apache-airflow >= 3, providers-standard).

@@ -1,6 +1,9 @@
 
 import json
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
+from db_config import get_db_config  # noqa: E402
 
 import psycopg2
 from psycopg2.extras import execute_values
@@ -11,15 +14,8 @@ GEOJSON_PATH = (
     / "data/processed/geography/germany_kreise_2026.geojson"
 )
 
-# Connexion depuis Windows vers le port publié par Docker.
-# Si tu as conservé le port 5432 au lieu de 5433, adapte PORT.
-DB_CONFIG = {
-    "host": "127.0.0.1",
-    "port": 5433,
-    "dbname": "datawarehouse",
-    "user": "dataengineer",
-    "password": "dataengineer_password",
-}
+# Verbindungsdaten aus .env / Umgebung (siehe src/db_config.py)
+DB_CONFIG = get_db_config()
 
 CREATE_TABLE_SQL = """
 CREATE SCHEMA IF NOT EXISTS data_mart;

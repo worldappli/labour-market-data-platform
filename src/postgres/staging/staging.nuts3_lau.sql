@@ -1,3 +1,5 @@
+CREATE SCHEMA IF NOT EXISTS staging;
+
 CREATE TABLE IF NOT EXISTS staging.nuts3_lau (
     nuts3_code          VARCHAR(10) NOT NULL,
     lau_code            VARCHAR(20) NOT NULL,
@@ -11,6 +13,9 @@ CREATE TABLE IF NOT EXISTS staging.nuts3_lau (
     CONSTRAINT pk_nuts3_lau
         PRIMARY KEY (nuts3_code, lau_code)
 );
+
+-- Wiederholbarkeit: vorherigen Ladestand ersetzen.
+TRUNCATE TABLE staging.nuts3_lau;
 
 COPY staging.nuts3_lau (
     nuts3_code,

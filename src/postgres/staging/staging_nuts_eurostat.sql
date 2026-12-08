@@ -20,11 +20,21 @@ CREATE TABLE IF NOT EXISTS staging.nuts_reference (
         CHECK (country_code = 'DE')
 );
 
+-- Die CSV aus nuts_transform.py enthält zusätzlich die aggregierten LAU-Namen.
+ALTER TABLE staging.nuts_reference
+    ADD COLUMN IF NOT EXISTS nuts3_lau_names_national TEXT,
+    ADD COLUMN IF NOT EXISTS nuts3_lau_names_latin TEXT;
+
+-- Wiederholbarkeit: vorherigen Ladestand ersetzen.
+TRUNCATE TABLE staging.nuts_reference;
+
 COPY staging.nuts_reference (
     nuts_code,
     nuts_level,
     country_code,
     parent_code,
+    nuts3_lau_names_national,
+    nuts3_lau_names_latin,
     reference_year,
     source_system,
     source_file
@@ -43,7 +53,3 @@ SELECT
 FROM staging.nuts_reference
 GROUP BY nuts_level
 ORDER BY nuts_level;
-
-SELECT *
-FROM staging.nuts_reference
-ORDER BY nuts_level, nuts_code;

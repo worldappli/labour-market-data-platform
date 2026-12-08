@@ -66,6 +66,9 @@ def extract_nuts_germany(input_file: str, output_file: str):
             r"^DE[A-Z0-9]{3}$",
             na=False
         )
+        # Eurostat-Platzhalter (z. B. DEXXX = nicht zugeordnete Fläche,
+        # DEZZZ = Extra-Regio) sind keine echten NUTS3-Regionen.
+        & ~df["NUTS3"].str.match(r"^DE(XXX|ZZZ)$", na=False)
     ].copy()
 
     print(f"Lignes allemandes : {len(df)}")

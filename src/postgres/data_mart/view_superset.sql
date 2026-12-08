@@ -112,19 +112,6 @@ WHERE
     )
     OR ds.source_code = 'EUROSTAT';
 
--- view superset geography map
-CREATE OR REPLACE VIEW data_mart.vw_superset_geography_map AS
-SELECT
-    ags_kreis,
-    ags_ba_candidate,
-    kreis_name,
-    kreis_type,
-    bundesland_code,
-    reference_date,
-    geojson_feature,
-    1::INTEGER AS territoire_count
-FROM data_mart.geo_kreis;
-
 -- controle
 SELECT
     source_code,
@@ -158,12 +145,3 @@ SELECT
 FROM data_mart.vw_superset_geography
 GROUP BY geography_system, geography_level
 ORDER BY geography_system, geography_level;
-
--- verification view map
-SELECT
-    COUNT(*) AS territoires,
-    COUNT(DISTINCT ags_kreis) AS ags_uniques,
-    COUNT(*) FILTER (
-        WHERE geojson_feature IS NULL OR geojson_feature = ''
-    ) AS geojson_manquants
-FROM data_mart.vw_superset_geography_map;

@@ -1,5 +1,5 @@
 {
-  "file": "/opt/airflow/labour-market-dwh/data/processed/eurostat_allemagne.csv",
+  "file": "data/processed/eurostat_allemagne.csv",
   "row_count": 13243,
   "columns": [
     "geo",

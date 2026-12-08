@@ -23,7 +23,9 @@ BASE_URL = (
     "https://statistik-dr.arbeitsagentur.de/bifrontend/bids-api/ct/v1/"
     "tableFetch/csv/EckwerteZeitreiheALO"
 )
-OUTPUT_DIR = Path("data/raw/ba_arbeitslosigkeit")
+# Absolute Pfade: das Skript funktioniert unabhängig vom Arbeitsverzeichnis.
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+OUTPUT_DIR = PROJECT_ROOT / "data" / "raw" / "ba_arbeitslosigkeit"
 HEADERS = {
     # Certains endpoints publics bloquent les clients sans User-Agent explicite.
     "User-Agent": "Mozilla/5.0 (compatible; ThesisDataWarehouse/1.0)"
@@ -41,12 +43,12 @@ REQUEST_DELAY_SECONDS = 1.0  # courtoisie vis-à-vis de l'API, pas de limite doc
     # ... compléter avec les Kreise de ta zone d'étude
 ]'''
 
-KREISE_FILE = Path("data/reference/kreise_ba.csv")
+KREISE_FILE = PROJECT_ROOT / "data" / "reference" / "kreise_ba.csv"
 
 def load_kreise():
     """Charge les Kreise depuis le fichier de référence BA."""
 
-    df = pd.read_csv(KREISE_FILE, dtype=str, sep=";")
+    df = pd.read_csv(KREISE_FILE, dtype=str, sep=";", encoding="utf-8-sig")
     df.columns = df.columns.str.strip().str.lower()
 
     # Le fichier de référence utilise la colonne 'name'.
@@ -99,13 +101,17 @@ def save_raw(kreis_name: str, content: str) -> Path:
 def main():
     results = {"ok": [], "erreurs": []}
 
-    for kreis in KREISE:
+    # Über die Kreisnamen iterieren (nicht über die Spalten des DataFrames).
+    kreise = KREISE["kreis_name"].tolist()
+    print(f"Kreise geladen aus {KREISE_FILE.name}: {len(kreise)}")
+
+    for kreis in kreise:
         try:
             content = fetch_kreis(kreis)
             path = save_raw(kreis, content)
             print(f"[OK] {kreis} -> {path}")
             results["ok"].append(kreis)
-        except (requests.HTTPError, ValueError) as e:
+        except (requests.RequestException, ValueError) as e:
             print(f"[ERREUR] {kreis}: {e}")
             results["erreurs"].append(kreis)
         time.sleep(REQUEST_DELAY_SECONDS)

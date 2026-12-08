@@ -212,13 +212,36 @@ Set your own database credentials in `.env`.
 docker compose up -d postgres
 ```
 
-The database is exposed on local port `5433` and uses PostgreSQL 16.
+The database is exposed on local port `5483` and uses PostgreSQL 16.
 
 ### Install Python dependencies
 
-Use a virtual environment and install the dependencies documented in `requirements.txt`.
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
 
 The Airflow runtime is managed separately from the PostgreSQL service in the provided Docker Compose configuration.
+
+### Run the data pipeline (without Airflow)
+
+```bash
+./scripts/run_pipeline.sh              # extract, transform, qc, reference, load
+./scripts/run_pipeline.sh load         # reload the database from data/processed only
+./scripts/run_pipeline.sh geography    # optional: Kreis geometries + Superset views
+```
+
+| Phase | Content |
+|---|---|
+| `extract` | BA API (401 Kreise, approx. 7 min) and Eurostat API into `data/raw/` |
+| `transform` | Consolidated CSV files in `data/processed/` |
+| `qc` | Quality reports `data/processed/*_qc_report.json` |
+| `reference` | Eurostat NUTS/LAU 2024 reference (downloaded automatically) |
+| `load` | Staging, Raw Vault, Business Vault and Data Mart (idempotent) |
+| `geography` | Requires `data/processed/geography/germany_kreise_2026.geojson` (BKG VG250 + Geoportal Hessen) |
+
+Python scripts read the database connection from `.env` (`DW_DATABASE`, `DW_USER`, `DW_PASSWORD`, optional `DW_HOST`/`DW_PORT`, default `127.0.0.1:5483`), see `src/db_config.py`. All changes are documented in `CHANGELOG.md`.
 
 ## 9. Security and Data Management
 
