@@ -1,6 +1,6 @@
 {
-  "file": "data/processed/ba_arbeitslosigkeit.csv",
-  "row_count": 95839,
+  "file": "data\\processed\\ba_arbeitslosigkeit.csv",
+  "row_count": 94636,
   "columns": [
     "ags",
     "ba_id",
@@ -32,12 +32,12 @@
   },
   "numeric_statistics": {
     "arbeitslose": {
-      "count": 95839,
+      "count": 94636,
       "min": 650,
       "max": 279160
     },
     "unterbeschaeftigung": {
-      "count": 81403,
+      "count": 80200,
       "min": 900,
       "max": 355730
     }
@@ -45,9 +45,9 @@
   "ags_count": 401,
   "ba_id_count": 401,
   "kreis_count": 401,
-  "period_count": 239,
+  "period_count": 236,
   "period_min": "2007-01",
-  "period_max": "2026-11",
+  "period_max": "2026-08",
   "logical_inconsistency_count": 0,
   "logical_inconsistency_sample": []
 }
