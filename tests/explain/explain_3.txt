@@ -1,0 +1,565 @@
+﻿Timing is on.
+SET
+Time: 5.480 ms
+BEGIN
+Time: 2.328 ms
+                                                                                                                                       QUERY PLAN                                                                                                                                        
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Insert on fact_labour_market  (cost=10633.19..20826.20 rows=0 width=0) (actual time=1114306.429..1114306.601 rows=0 loops=1)
+   Conflict Resolution: UPDATE
+   Conflict Arbiter Indexes: uq_fact_labour_market_grain
+   Tuples Inserted: 0
+   Conflicting Tuples: 41313
+   Buffers: shared hit=925349 read=1 dirtied=7990, temp read=3084 written=514
+   ->  Nested Loop  (cost=10633.19..20826.20 rows=1 width=321) (actual time=677.403..1102732.141 rows=41313 loops=1)
+         Buffers: shared hit=261682 read=1 dirtied=6, temp read=3084 written=514
+         ->  Nested Loop  (cost=10633.02..20825.96 rows=1 width=334) (actual time=674.594..1099284.715 rows=41313 loops=1)
+               Buffers: shared hit=137735 dirtied=2, temp read=3084 written=514
+               ->  Nested Loop Left Join  (cost=10632.75..20825.66 rows=1 width=452) (actual time=673.909..1094186.757 rows=41313 loops=1)
+                     Join Filter: (((('BA'::character varying))::text = 'BA'::text) AND ((g_5.ags)::text = (g.ags)::text) AND (((EXTRACT(year FROM s_2.period))::integer) = ((EXTRACT(year FROM s.period))::integer)))
+                     Rows Removed by Join Filter: 331302190
+                     Buffers: shared hit=13796 dirtied=2, temp read=3084 written=514
+                     ->  Nested Loop  (cost=5553.55..15072.15 rows=1 width=434) (actual time=358.775..3382.286 rows=41313 loops=1)
+                           Join Filter: (((di.source_code)::text = (('BA'::character varying))::text) AND ((di.indicator_code)::text = ("*VALUES*".column1)::text) AND ((di.unit)::text = (COALESCE(('PERSONS'::character varying), 'UNKNOWN'::character varying))::text))
+                           Rows Removed by Join Filter: 247878
+                           Buffers: shared hit=11248 dirtied=2, temp read=3084 written=514
+                           ->  Index Scan using uq_dim_indicator on dim_indicator di  (cost=0.13..12.24 rows=7 width=362) (actual time=0.376..0.661 rows=7 loops=1)
+                                 Buffers: shared hit=2 dirtied=2
+                           ->  Materialize  (cost=5553.42..15006.70 rows=387 width=400) (actual time=51.223..408.196 rows=41313 loops=7)
+                                 Buffers: shared hit=11246, temp read=3084 written=514
+                                 ->  Hash Join  (cost=5553.42..15004.77 rows=387 width=400) (actual time=358.356..2016.172 rows=41313 loops=1)
+                                       Hash Cond: ((('BA'::character varying))::text = (ds.source_code)::text)
+                                       Buffers: shared hit=11246
+                                       ->  Append  (cost=5552.38..14512.49 rows=38739 width=430) (actual time=357.851..1849.568 rows=41313 loops=1)
+                                             Buffers: shared hit=11245
+                                             ->  Nested Loop  (cost=5552.38..6581.59 rows=18928 width=427) (actual time=357.846..901.405 rows=14035 loops=1)
+                                                   Buffers: shared hit=2548
+                                                   ->  Hash Join  (cost=5552.38..6061.07 rows=9464 width=149) (actual time=357.800..591.487 rows=8020 loops=1)
+                                                         Hash Cond: (s.geography_hk = g.geography_hk)
+                                                         Buffers: shared hit=2548
+                                                         ->  HashAggregate  (cost=5215.08..5404.36 rows=9464 width=173) (actual time=336.948..483.677 rows=8020 loops=1)
+                                                               Group Key: s.geography_hk, (EXTRACT(year FROM s.period))::integer
+                                                               Batches: 1  Memory Usage: 3217kB
+                                                               Buffers: shared hit=2376
+                                                               ->  Seq Scan on sat_ba_labour_market s  (cost=0.00..3795.54 rows=94636 width=85) (actual time=0.081..174.733 rows=94636 loops=1)
+                                                                     Filter: (load_end_dts IS NULL)
+                                                                     Buffers: shared hit=2376
+                                                         ->  Hash  (cost=332.28..332.28 rows=401 width=104) (actual time=20.735..20.774 rows=401 loops=1)
+                                                               Buckets: 1024  Batches: 1  Memory Usage: 62kB
+                                                               Buffers: shared hit=172
+                                                               ->  Hash Right Join  (cost=271.09..332.28 rows=401 width=104) (actual time=12.206..19.717 rows=401 loops=1)
+                                                                     Hash Cond: ((g_1.ags)::text = (g.ags)::text)
+                                                                     Buffers: shared hit=172
+                                                                     ->  Hash Left Join  (cost=255.07..315.20 rows=401 width=39) (actual time=11.399..18.340 rows=401 loops=1)
+                                                                           Hash Cond: (n1.nuts_hk = sn1.nuts_hk)
+                                                                           Buffers: shared hit=165
+                                                                           ->  Hash Left Join  (cost=226.85..281.47 rows=401 width=104) (actual time=10.074..16.504 rows=401 loops=1)
+                                                                                 Hash Cond: (l12.parent_nuts_hk = n1.nuts_hk)
+                                                                                 Buffers: shared hit=147
+                                                                                 ->  Hash Left Join  (cost=209.64..263.19 rows=401 width=99) (actual time=9.222..15.127 rows=401 loops=1)
+                                                                                       Hash Cond: (n2.nuts_hk = l12.child_nuts_hk)
+                                                                                       Buffers: shared hit=140
+                                                                                       ->  Hash Left Join  (cost=181.78..229.96 rows=401 width=99) (actual time=8.150..13.323 rows=401 loops=1)
+                                                                                             Hash Cond: (n2.nuts_hk = sn2.nuts_hk)
+                                                                                             Buffers: shared hit=122
+                                                                                             ->  Hash Left Join  (cost=153.57..196.23 rows=401 width=99) (actual time=7.153..11.796 rows=401 loops=1)
+                                                                                                   Hash Cond: (l23.parent_nuts_hk = n2.nuts_hk)
+                                                                                                   Buffers: shared hit=104
+                                                                                                   ->  Hash Left Join  (cost=136.35..177.95 rows=401 width=94) (actual time=6.027..10.142 rows=401 loops=1)
+                                                                                                         Hash Cond: (n3.nuts_hk = l23.child_nuts_hk)
+                                                                                                         Buffers: shared hit=97
+                                                                                                         ->  Hash Left Join  (cost=108.50..144.73 rows=401 width=94) (actual time=4.891..8.404 rows=401 loops=1)
+                                                                                                               Hash Cond: (n3.nuts_hk = sn3.nuts_hk)
+                                                                                                               Buffers: shared hit=79
+                                                                                                               ->  Hash Left Join  (cost=80.28..111.00 rows=401 width=94) (actual time=3.776..6.737 rows=401 loops=1)
+                                                                                                                     Hash Cond: (lgn.nuts_hk = n3.nuts_hk)
+                                                                                                                     Buffers: shared hit=61
+                                                                                                                     ->  Hash Left Join  (cost=63.07..92.72 rows=401 width=89) (actual time=2.949..5.366 rows=401 loops=1)
+                                                                                                                           Hash Cond: (g_1.geography_hk = sba.geography_hk)
+                                                                                                                           Buffers: shared hit=54
+                                                                                                                           ->  Hash Right Join  (cost=43.05..67.18 rows=401 width=139) (actual time=1.970..3.854 rows=401 loops=1)
+                                                                                                                                 Hash Cond: (lgn.geography_hk = g_1.geography_hk)
+                                                                                                                                 Buffers: shared hit=43
+                                                                                                                                 ->  Hash Right Join  (cost=27.02..50.10 rows=401 width=130) (actual time=1.125..2.414 rows=401 loops=1)
+                                                                                                                                       Hash Cond: (sm.geography_nuts_hk = lgn.geography_nuts_hk)
+                                                                                                                                       Buffers: shared hit=36
+                                                                                                                                       ->  Seq Scan on sat_geography_nuts_mapping sm  (cost=0.00..22.01 rows=401 width=65) (actual time=0.033..0.626 rows=401 loops=1)
+                                                                                                                                             Filter: (load_end_dts IS NULL)
+                                                                                                                                             Buffers: shared hit=18
+                                                                                                                                       ->  Hash  (cost=22.01..22.01 rows=401 width=195) (actual time=1.003..1.005 rows=401 loops=1)
+                                                                                                                                             Buckets: 1024  Batches: 1  Memory Usage: 97kB
+                                                                                                                                             Buffers: shared hit=18
+                                                                                                                                             ->  Seq Scan on link_geography_nuts lgn  (cost=0.00..22.01 rows=401 width=195) (actual time=0.020..0.344 rows=401 loops=1)
+                                                                                                                                                   Buffers: shared hit=18
+                                                                                                                                 ->  Hash  (cost=11.01..11.01 rows=401 width=74) (actual time=0.702..0.704 rows=401 loops=1)
+                                                                                                                                       Buckets: 1024  Batches: 1  Memory Usage: 50kB
+                                                                                                                                       Buffers: shared hit=7
+                                                                                                                                       ->  Seq Scan on hub_geography g_1  (cost=0.00..11.01 rows=401 width=74) (actual time=0.026..0.224 rows=401 loops=1)
+                                                                                                                                             Buffers: shared hit=7
+                                                                                                                           ->  Hash  (cost=15.01..15.01 rows=401 width=80) (actual time=0.896..0.897 rows=401 loops=1)
+                                                                                                                                 Buckets: 1024  Batches: 1  Memory Usage: 52kB
+                                                                                                                                 Buffers: shared hit=11
+                                                                                                                                 ->  Seq Scan on sat_geography_ba sba  (cost=0.00..15.01 rows=401 width=80) (actual time=0.017..0.348 rows=401 loops=1)
+                                                                                                                                       Filter: (load_end_dts IS NULL)
+                                                                                                                                       Buffers: shared hit=11
+                                                                                                                     ->  Hash  (cost=11.54..11.54 rows=454 width=70) (actual time=0.740..0.742 rows=454 loops=1)
+                                                                                                                           Buckets: 1024  Batches: 1  Memory Usage: 54kB
+                                                                                                                           Buffers: shared hit=7
+                                                                                                                           ->  Seq Scan on hub_nuts n3  (cost=0.00..11.54 rows=454 width=70) (actual time=0.020..0.257 rows=454 loops=1)
+                                                                                                                                 Buffers: shared hit=7
+                                                                                                               ->  Hash  (cost=22.54..22.54 rows=454 width=65) (actual time=0.999..1.001 rows=454 loops=1)
+                                                                                                                     Buckets: 1024  Batches: 1  Memory Usage: 52kB
+                                                                                                                     Buffers: shared hit=18
+                                                                                                                     ->  Seq Scan on sat_nuts sn3  (cost=0.00..22.54 rows=454 width=65) (actual time=0.023..0.489 rows=454 loops=1)
+                                                                                                                           Filter: (load_end_dts IS NULL)
+                                                                                                                           Buffers: shared hit=18
+                                                                                                         ->  Hash  (cost=22.38..22.38 rows=438 width=130) (actual time=1.046..1.048 rows=438 loops=1)
+                                                                                                               Buckets: 1024  Batches: 1  Memory Usage: 78kB
+                                                                                                               Buffers: shared hit=18
+                                                                                                               ->  Seq Scan on link_nuts_hierarchy l23  (cost=0.00..22.38 rows=438 width=130) (actual time=0.025..0.427 rows=438 loops=1)
+                                                                                                                     Buffers: shared hit=18
+                                                                                                   ->  Hash  (cost=11.54..11.54 rows=454 width=70) (actual time=1.039..1.040 rows=454 loops=1)
+                                                                                                         Buckets: 1024  Batches: 1  Memory Usage: 54kB
+                                                                                                         Buffers: shared hit=7
+                                                                                                         ->  Seq Scan on hub_nuts n2  (cost=0.00..11.54 rows=454 width=70) (actual time=0.021..0.430 rows=454 loops=1)
+                                                                                                               Buffers: shared hit=7
+                                                                                             ->  Hash  (cost=22.54..22.54 rows=454 width=65) (actual time=0.880..0.882 rows=454 loops=1)
+                                                                                                   Buckets: 1024  Batches: 1  Memory Usage: 52kB
+                                                                                                   Buffers: shared hit=18
+                                                                                                   ->  Seq Scan on sat_nuts sn2  (cost=0.00..22.54 rows=454 width=65) (actual time=0.026..0.361 rows=454 loops=1)
+                                                                                                         Filter: (load_end_dts IS NULL)
+                                                                                                         Buffers: shared hit=18
+                                                                                       ->  Hash  (cost=22.38..22.38 rows=438 width=130) (actual time=0.987..0.988 rows=438 loops=1)
+                                                                                             Buckets: 1024  Batches: 1  Memory Usage: 78kB
+                                                                                             Buffers: shared hit=18
+                                                                                             ->  Seq Scan on link_nuts_hierarchy l12  (cost=0.00..22.38 rows=438 width=130) (actual time=0.021..0.379 rows=438 loops=1)
+                                                                                                   Buffers: shared hit=18
+                                                                                 ->  Hash  (cost=11.54..11.54 rows=454 width=70) (actual time=0.767..0.769 rows=454 loops=1)
+                                                                                       Buckets: 1024  Batches: 1  Memory Usage: 54kB
+                                                                                       Buffers: shared hit=7
+                                                                                       ->  Seq Scan on hub_nuts n1  (cost=0.00..11.54 rows=454 width=70) (actual time=0.029..0.262 rows=454 loops=1)
+                                                                                             Buffers: shared hit=7
+                                                                           ->  Hash  (cost=22.54..22.54 rows=454 width=65) (actual time=1.216..1.218 rows=454 loops=1)
+                                                                                 Buckets: 1024  Batches: 1  Memory Usage: 52kB
+                                                                                 Buffers: shared hit=18
+                                                                                 ->  Seq Scan on sat_nuts sn1  (cost=0.00..22.54 rows=454 width=65) (actual time=0.020..0.369 rows=454 loops=1)
+                                                                                       Filter: (load_end_dts IS NULL)
+                                                                                       Buffers: shared hit=18
+                                                                     ->  Hash  (cost=11.01..11.01 rows=401 width=74) (actual time=0.694..0.696 rows=401 loops=1)
+                                                                           Buckets: 1024  Batches: 1  Memory Usage: 50kB
+                                                                           Buffers: shared hit=7
+                                                                           ->  Seq Scan on hub_geography g  (cost=0.00..11.01 rows=401 width=74) (actual time=0.031..0.243 rows=401 loops=1)
+                                                                                 Buffers: shared hit=7
+                                                   ->  Values Scan on "*VALUES*"  (cost=0.00..0.03 rows=2 width=96) (actual time=0.005..0.027 rows=2 loops=8020)
+                                                         Filter: (column3 IS NOT NULL)
+                                                         Rows Removed by Filter: 0
+                                             ->  Nested Loop  (cost=6498.74..7385.99 rows=18928 width=427) (actual time=475.385..607.122 rows=14035 loops=1)
+                                                   Buffers: shared hit=2548
+                                                   ->  Hash Join  (cost=6498.74..6865.47 rows=9464 width=149) (actual time=475.309..518.610 rows=8020 loops=1)
+                                                         Hash Cond: (s_1.geography_hk = g_2.geography_hk)
+                                                         Buffers: shared hit=2548
+                                                         ->  HashAggregate  (cost=6161.44..6303.40 rows=9464 width=173) (actual time=454.640..473.739 rows=8020 loops=1)
+                                                               Group Key: s_1.geography_hk, (EXTRACT(year FROM s_1.period))::integer
+                                                               Batches: 1  Memory Usage: 1937kB
+                                                               Buffers: shared hit=2376
+                                                               ->  Seq Scan on sat_ba_labour_market s_1  (cost=0.00..3795.54 rows=94636 width=89) (actual time=0.044..161.469 rows=94636 loops=1)
+                                                                     Filter: (load_end_dts IS NULL)
+                                                                     Buffers: shared hit=2376
+                                                         ->  Hash  (cost=332.28..332.28 rows=401 width=104) (actual time=20.566..20.605 rows=401 loops=1)
+                                                               Buckets: 1024  Batches: 1  Memory Usage: 62kB
+                                                               Buffers: shared hit=172
+                                                               ->  Hash Right Join  (cost=271.09..332.28 rows=401 width=104) (actual time=12.535..19.796 rows=401 loops=1)
+                                                                     Hash Cond: ((g_3.ags)::text = (g_2.ags)::text)
+                                                                     Buffers: shared hit=172
+                                                                     ->  Hash Left Join  (cost=255.07..315.20 rows=401 width=39) (actual time=11.592..18.288 rows=401 loops=1)
+                                                                           Hash Cond: (n1_1.nuts_hk = sn1_1.nuts_hk)
+                                                                           Buffers: shared hit=165
+                                                                           ->  Hash Left Join  (cost=226.85..281.47 rows=401 width=104) (actual time=10.695..16.891 rows=401 loops=1)
+                                                                                 Hash Cond: (l12_1.parent_nuts_hk = n1_1.nuts_hk)
+                                                                                 Buffers: shared hit=147
+                                                                                 ->  Hash Left Join  (cost=209.64..263.19 rows=401 width=99) (actual time=9.874..15.506 rows=401 loops=1)
+                                                                                       Hash Cond: (n2_1.nuts_hk = l12_1.child_nuts_hk)
+                                                                                       Buffers: shared hit=140
+                                                                                       ->  Hash Left Join  (cost=181.78..229.96 rows=401 width=99) (actual time=8.835..13.912 rows=401 loops=1)
+                                                                                             Hash Cond: (n2_1.nuts_hk = sn2_1.nuts_hk)
+                                                                                             Buffers: shared hit=122
+                                                                                             ->  Hash Left Join  (cost=153.57..196.23 rows=401 width=99) (actual time=7.968..12.369 rows=401 loops=1)
+                                                                                                   Hash Cond: (l23_1.parent_nuts_hk = n2_1.nuts_hk)
+                                                                                                   Buffers: shared hit=104
+                                                                                                   ->  Hash Left Join  (cost=136.35..177.95 rows=401 width=94) (actual time=7.052..10.927 rows=401 loops=1)
+                                                                                                         Hash Cond: (n3_1.nuts_hk = l23_1.child_nuts_hk)
+                                                                                                         Buffers: shared hit=97
+                                                                                                         ->  Hash Left Join  (cost=108.50..144.73 rows=401 width=94) (actual time=5.955..9.270 rows=401 loops=1)
+                                                                                                               Hash Cond: (n3_1.nuts_hk = sn3_1.nuts_hk)
+                                                                                                               Buffers: shared hit=79
+                                                                                                               ->  Hash Left Join  (cost=80.28..111.00 rows=401 width=94) (actual time=4.983..7.781 rows=401 loops=1)
+                                                                                                                     Hash Cond: (lgn_1.nuts_hk = n3_1.nuts_hk)
+                                                                                                                     Buffers: shared hit=61
+                                                                                                                     ->  Hash Left Join  (cost=63.07..92.72 rows=401 width=89) (actual time=2.905..5.194 rows=401 loops=1)
+                                                                                                                           Hash Cond: (g_3.geography_hk = sba_1.geography_hk)
+                                                                                                                           Buffers: shared hit=54
+                                                                                                                           ->  Hash Right Join  (cost=43.05..67.18 rows=401 width=139) (actual time=2.037..3.735 rows=401 loops=1)
+                                                                                                                                 Hash Cond: (lgn_1.geography_hk = g_3.geography_hk)
+                                                                                                                                 Buffers: shared hit=43
+                                                                                                                                 ->  Hash Right Join  (cost=27.02..50.10 rows=401 width=130) (actual time=1.260..2.415 rows=401 loops=1)
+                                                                                                                                       Hash Cond: (sm_1.geography_nuts_hk = lgn_1.geography_nuts_hk)
+                                                                                                                                       Buffers: shared hit=36
+                                                                                                                                       ->  Seq Scan on sat_geography_nuts_mapping sm_1  (cost=0.00..22.01 rows=401 width=65) (actual time=0.024..0.517 rows=401 loops=1)
+                                                                                                                                             Filter: (load_end_dts IS NULL)
+                                                                                                                                             Buffers: shared hit=18
+                                                                                                                                       ->  Hash  (cost=22.01..22.01 rows=401 width=195) (actual time=1.143..1.145 rows=401 loops=1)
+                                                                                                                                             Buckets: 1024  Batches: 1  Memory Usage: 97kB
+                                                                                                                                             Buffers: shared hit=18
+                                                                                                                                             ->  Seq Scan on link_geography_nuts lgn_1  (cost=0.00..22.01 rows=401 width=195) (actual time=0.020..0.366 rows=401 loops=1)
+                                                                                                                                                   Buffers: shared hit=18
+                                                                                                                                 ->  Hash  (cost=11.01..11.01 rows=401 width=74) (actual time=0.659..0.660 rows=401 loops=1)
+                                                                                                                                       Buckets: 1024  Batches: 1  Memory Usage: 50kB
+                                                                                                                                       Buffers: shared hit=7
+                                                                                                                                       ->  Seq Scan on hub_geography g_3  (cost=0.00..11.01 rows=401 width=74) (actual time=0.017..0.212 rows=401 loops=1)
+                                                                                                                                             Buffers: shared hit=7
+                                                                                                                           ->  Hash  (cost=15.01..15.01 rows=401 width=80) (actual time=0.768..0.769 rows=401 loops=1)
+                                                                                                                                 Buckets: 1024  Batches: 1  Memory Usage: 52kB
+                                                                                                                                 Buffers: shared hit=11
+                                                                                                                                 ->  Seq Scan on sat_geography_ba sba_1  (cost=0.00..15.01 rows=401 width=80) (actual time=0.017..0.298 rows=401 loops=1)
+                                                                                                                                       Filter: (load_end_dts IS NULL)
+                                                                                                                                       Buffers: shared hit=11
+                                                                                                                     ->  Hash  (cost=11.54..11.54 rows=454 width=70) (actual time=1.991..1.993 rows=454 loops=1)
+                                                                                                                           Buckets: 1024  Batches: 1  Memory Usage: 54kB
+                                                                                                                           Buffers: shared hit=7
+                                                                                                                           ->  Seq Scan on hub_nuts n3_1  (cost=0.00..11.54 rows=454 width=70) (actual time=0.019..0.343 rows=454 loops=1)
+                                                                                                                                 Buffers: shared hit=7
+                                                                                                               ->  Hash  (cost=22.54..22.54 rows=454 width=65) (actual time=0.869..0.871 rows=454 loops=1)
+                                                                                                                     Buckets: 1024  Batches: 1  Memory Usage: 52kB
+                                                                                                                     Buffers: shared hit=18
+                                                                                                                     ->  Seq Scan on sat_nuts sn3_1  (cost=0.00..22.54 rows=454 width=65) (actual time=0.041..0.372 rows=454 loops=1)
+                                                                                                                           Filter: (load_end_dts IS NULL)
+                                                                                                                           Buffers: shared hit=18
+                                                                                                         ->  Hash  (cost=22.38..22.38 rows=438 width=130) (actual time=0.998..1.000 rows=438 loops=1)
+                                                                                                               Buckets: 1024  Batches: 1  Memory Usage: 78kB
+                                                                                                               Buffers: shared hit=18
+                                                                                                               ->  Seq Scan on link_nuts_hierarchy l23_1  (cost=0.00..22.38 rows=438 width=130) (actual time=0.023..0.411 rows=438 loops=1)
+                                                                                                                     Buffers: shared hit=18
+                                                                                                   ->  Hash  (cost=11.54..11.54 rows=454 width=70) (actual time=0.744..0.745 rows=454 loops=1)
+                                                                                                         Buckets: 1024  Batches: 1  Memory Usage: 54kB
+                                                                                                         Buffers: shared hit=7
+                                                                                                         ->  Seq Scan on hub_nuts n2_1  (cost=0.00..11.54 rows=454 width=70) (actual time=0.019..0.236 rows=454 loops=1)
+                                                                                                               Buffers: shared hit=7
+                                                                                             ->  Hash  (cost=22.54..22.54 rows=454 width=65) (actual time=0.773..0.775 rows=454 loops=1)
+                                                                                                   Buckets: 1024  Batches: 1  Memory Usage: 52kB
+                                                                                                   Buffers: shared hit=18
+                                                                                                   ->  Seq Scan on sat_nuts sn2_1  (cost=0.00..22.54 rows=454 width=65) (actual time=0.015..0.276 rows=454 loops=1)
+                                                                                                         Filter: (load_end_dts IS NULL)
+                                                                                                         Buffers: shared hit=18
+                                                                                       ->  Hash  (cost=22.38..22.38 rows=438 width=130) (actual time=0.930..0.931 rows=438 loops=1)
+                                                                                             Buckets: 1024  Batches: 1  Memory Usage: 78kB
+                                                                                             Buffers: shared hit=18
+                                                                                             ->  Seq Scan on link_nuts_hierarchy l12_1  (cost=0.00..22.38 rows=438 width=130) (actual time=0.014..0.281 rows=438 loops=1)
+                                                                                                   Buffers: shared hit=18
+                                                                                 ->  Hash  (cost=11.54..11.54 rows=454 width=70) (actual time=0.727..0.728 rows=454 loops=1)
+                                                                                       Buckets: 1024  Batches: 1  Memory Usage: 54kB
+                                                                                       Buffers: shared hit=7
+                                                                                       ->  Seq Scan on hub_nuts n1_1  (cost=0.00..11.54 rows=454 width=70) (actual time=0.016..0.232 rows=454 loops=1)
+                                                                                             Buffers: shared hit=7
+                                                                           ->  Hash  (cost=22.54..22.54 rows=454 width=65) (actual time=0.805..0.808 rows=454 loops=1)
+                                                                                 Buckets: 1024  Batches: 1  Memory Usage: 52kB
+                                                                                 Buffers: shared hit=18
+                                                                                 ->  Seq Scan on sat_nuts sn1_1  (cost=0.00..22.54 rows=454 width=65) (actual time=0.015..0.315 rows=454 loops=1)
+                                                                                       Filter: (load_end_dts IS NULL)
+                                                                                       Buffers: shared hit=18
+                                                                     ->  Hash  (cost=11.01..11.01 rows=401 width=74) (actual time=0.735..0.736 rows=401 loops=1)
+                                                                           Buckets: 1024  Batches: 1  Memory Usage: 50kB
+                                                                           Buffers: shared hit=7
+                                                                           ->  Seq Scan on hub_geography g_2  (cost=0.00..11.01 rows=401 width=74) (actual time=0.035..0.315 rows=401 loops=1)
+                                                                                 Buffers: shared hit=7
+                                                   ->  Values Scan on "*VALUES*_1"  (cost=0.00..0.03 rows=2 width=96) (actual time=0.004..0.008 rows=2 loops=8020)
+                                                         Filter: (column3 IS NOT NULL)
+                                                         Rows Removed by Filter: 0
+                                             ->  Hash Left Join  (cost=80.07..351.22 rows=883 width=554) (actual time=6.273..291.154 rows=13243 loops=1)
+                                                   Hash Cond: (hierarchy.parent_nuts_hk = parent_n2.nuts_hk)
+                                                   Join Filter: (sn.nuts_level = 3)
+                                                   Rows Removed by Join Filter: 8391
+                                                   Buffers: shared hit=6149
+                                                   ->  Hash Left Join  (cost=62.86..302.96 rows=883 width=846) (actual time=5.091..240.652 rows=13243 loops=1)
+                                                         Hash Cond: (hierarchy.parent_nuts_hk = parent_n1.nuts_hk)
+                                                         Join Filter: (sn.nuts_level = 2)
+                                                         Buffers: shared hit=6142
+                                                         ->  Hash Left Join  (cost=45.64..283.43 rows=883 width=841) (actual time=3.769..213.830 rows=13243 loops=1)
+                                                               Hash Cond: (n.nuts_hk = hierarchy.child_nuts_hk)
+                                                               Buffers: shared hit=6135
+                                                               ->  Nested Loop  (cost=17.79..243.74 rows=883 width=841) (actual time=2.058..173.837 rows=13243 loops=1)
+                                                                     Buffers: shared hit=6117
+                                                                     ->  Nested Loop Left Join  (cost=17.38..66.47 rows=46 width=893) (actual time=1.917..86.049 rows=686 loops=1)
+                                                                           Join Filter: (geo.eurostat_geo_hk = g_4.eurostat_geo_hk)
+                                                                           Rows Removed by Join Filter: 37044
+                                                                           Buffers: shared hit=2908
+                                                                           ->  Nested Loop Left Join  (cost=17.38..63.22 rows=46 width=637) (actual time=1.711..52.137 rows=686 loops=1)
+                                                                                 Buffers: shared hit=2906
+                                                                                 ->  Hash Join  (cost=17.11..38.89 rows=46 width=635) (actual time=1.630..21.396 rows=686 loops=1)
+                                                                                       Hash Cond: (lgs.eurostat_geo_hk = g_4.eurostat_geo_hk)
+                                                                                       Buffers: shared hit=893
+                                                                                       ->  Nested Loop  (cost=1.44..22.59 rows=46 width=332) (actual time=0.339..14.403 rows=686 loops=1)
+                                                                                             Buffers: shared hit=885
+                                                                                             ->  Hash Join  (cost=1.16..2.38 rows=1 width=722) (actual time=0.195..0.369 rows=15 loops=1)
+                                                                                                   Hash Cond: (hs.eurostat_series_hk = ser.eurostat_series_hk)
+                                                                                                   Buffers: shared hit=2
+                                                                                                   ->  Seq Scan on hub_eurostat_series hs  (cost=0.00..1.15 rows=15 width=260) (actual time=0.060..0.137 rows=15 loops=1)
+                                                                                                         Buffers: shared hit=1
+                                                                                                   ->  Hash  (cost=1.15..1.15 rows=1 width=462) (actual time=0.072..0.074 rows=15 loops=1)
+                                                                                                         Buckets: 1024  Batches: 1  Memory Usage: 10kB
+                                                                                                         Buffers: shared hit=1
+                                                                                                         ->  Seq Scan on sat_eurostat_series ser  (cost=0.00..1.15 rows=1 width=462) (actual time=0.028..0.044 rows=15 loops=1)
+                                                                                                               Filter: (load_end_dts IS NULL)
+                                                                                                               Buffers: shared hit=1
+                                                                                             ->  Index Scan using uq_link_eurostat_geo_series on link_eurostat_geo_series lgs  (cost=0.28..19.75 rows=46 width=195) (actual time=0.035..0.840 rows=46 loops=15)
+                                                                                                   Index Cond: (eurostat_series_hk = hs.eurostat_series_hk)
+                                                                                                   Buffers: shared hit=883
+                                                                                       ->  Hash  (cost=14.98..14.98 rows=55 width=368) (actual time=1.187..1.191 rows=55 loops=1)
+                                                                                             Buckets: 1024  Batches: 1  Memory Usage: 18kB
+                                                                                             Buffers: shared hit=8
+                                                                                             ->  Hash Right Join  (cost=2.24..14.98 rows=55 width=368) (actual time=0.546..1.053 rows=55 loops=1)
+                                                                                                   Hash Cond: ((n.nuts_code)::text = (g_4.geo_code)::text)
+                                                                                                   Buffers: shared hit=8
+                                                                                                   ->  Seq Scan on hub_nuts n  (cost=0.00..11.54 rows=454 width=70) (actual time=0.051..0.253 rows=454 loops=1)
+                                                                                                         Buffers: shared hit=7
+                                                                                                   ->  Hash  (cost=1.55..1.55 rows=55 width=298) (actual time=0.375..0.377 rows=55 loops=1)
+                                                                                                         Buckets: 1024  Batches: 1  Memory Usage: 14kB
+                                                                                                         Buffers: shared hit=1
+                                                                                                         ->  Seq Scan on hub_eurostat_geo g_4  (cost=0.00..1.55 rows=55 width=298) (actual time=0.031..0.274 rows=55 loops=1)
+                                                                                                               Buffers: shared hit=1
+                                                                                 ->  Index Scan using sat_nuts_pkey on sat_nuts sn  (cost=0.27..0.52 rows=1 width=67) (actual time=0.030..0.032 rows=1 loops=686)
+                                                                                       Index Cond: (nuts_hk = n.nuts_hk)
+                                                                                       Filter: (load_end_dts IS NULL)
+                                                                                       Buffers: shared hit=2013
+                                                                           ->  Materialize  (cost=0.00..2.55 rows=1 width=776) (actual time=0.001..0.016 rows=55 loops=686)
+                                                                                 Buffers: shared hit=2
+                                                                                 ->  Seq Scan on sat_eurostat_geo geo  (cost=0.00..2.55 rows=1 width=776) (actual time=0.039..0.093 rows=55 loops=1)
+                                                                                       Filter: (load_end_dts IS NULL)
+                                                                                       Buffers: shared hit=2
+                                                                     ->  Index Scan using sat_eurostat_unemployment_pkey on sat_eurostat_unemployment u  (cost=0.41..3.66 rows=19 width=78) (actual time=0.047..0.096 rows=19 loops=686)
+                                                                           Index Cond: (eurostat_geo_series_hk = lgs.eurostat_geo_series_hk)
+                                                                           Filter: (load_end_dts IS NULL)
+                                                                           Buffers: shared hit=3209
+                                                               ->  Hash  (cost=22.38..22.38 rows=438 width=130) (actual time=1.585..1.586 rows=438 loops=1)
+                                                                     Buckets: 1024  Batches: 1  Memory Usage: 78kB
+                                                                     Buffers: shared hit=18
+                                                                     ->  Seq Scan on link_nuts_hierarchy hierarchy  (cost=0.00..22.38 rows=438 width=130) (actual time=0.036..0.610 rows=438 loops=1)
+                                                                           Buffers: shared hit=18
+                                                         ->  Hash  (cost=11.54..11.54 rows=454 width=70) (actual time=1.199..1.201 rows=454 loops=1)
+                                                               Buckets: 1024  Batches: 1  Memory Usage: 54kB
+                                                               Buffers: shared hit=7
+                                                               ->  Seq Scan on hub_nuts parent_n1  (cost=0.00..11.54 rows=454 width=70) (actual time=0.035..0.428 rows=454 loops=1)
+                                                                     Buffers: shared hit=7
+                                                   ->  Hash  (cost=11.54..11.54 rows=454 width=70) (actual time=1.008..1.009 rows=454 loops=1)
+                                                         Buckets: 1024  Batches: 1  Memory Usage: 54kB
+                                                         Buffers: shared hit=7
+                                                         ->  Seq Scan on hub_nuts parent_n2  (cost=0.00..11.54 rows=454 width=70) (actual time=0.034..0.342 rows=454 loops=1)
+                                                               Buffers: shared hit=7
+                                       ->  Hash  (cost=1.02..1.02 rows=2 width=66) (actual time=0.355..0.357 rows=2 loops=1)
+                                             Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                             Buffers: shared hit=1
+                                             ->  Seq Scan on dim_source ds  (cost=0.00..1.02 rows=2 width=66) (actual time=0.305..0.309 rows=2 loops=1)
+                                                   Buffers: shared hit=1
+                     ->  Hash Join  (cost=5079.20..5493.25 rows=9464 width=749) (actual time=0.014..22.925 rows=8020 loops=41313)
+                           Hash Cond: (s_2.geography_hk = g_5.geography_hk)
+                           Buffers: shared hit=2548
+                           ->  HashAggregate  (cost=4741.90..4883.86 rows=9464 width=173) (actual time=0.010..9.539 rows=8020 loops=41313)
+                                 Group Key: s_2.geography_hk, (EXTRACT(year FROM s_2.period))::integer
+                                 Batches: 1  Memory Usage: 1937kB
+                                 Buffers: shared hit=2376
+                                 ->  Seq Scan on sat_ba_labour_market s_2  (cost=0.00..3795.54 rows=94636 width=85) (actual time=0.040..152.524 rows=94636 loops=1)
+                                       Filter: (load_end_dts IS NULL)
+                                       Buffers: shared hit=2376
+                           ->  Hash  (cost=332.28..332.28 rows=401 width=74) (actual time=19.020..19.059 rows=401 loops=1)
+                                 Buckets: 1024  Batches: 1  Memory Usage: 50kB
+                                 Buffers: shared hit=172
+                                 ->  Hash Right Join  (cost=271.09..332.28 rows=401 width=74) (actual time=11.493..18.387 rows=401 loops=1)
+                                       Hash Cond: ((g_6.ags)::text = (g_5.ags)::text)
+                                       Buffers: shared hit=172
+                                       ->  Hash Left Join  (cost=255.07..315.20 rows=401 width=9) (actual time=10.706..17.059 rows=401 loops=1)
+                                             Hash Cond: (n1_2.nuts_hk = sn1_2.nuts_hk)
+                                             Buffers: shared hit=165
+                                             ->  Hash Left Join  (cost=226.85..281.47 rows=401 width=74) (actual time=9.823..15.661 rows=401 loops=1)
+                                                   Hash Cond: (l12_2.parent_nuts_hk = n1_2.nuts_hk)
+                                                   Buffers: shared hit=147
+                                                   ->  Hash Left Join  (cost=209.64..263.19 rows=401 width=74) (actual time=8.811..14.181 rows=401 loops=1)
+                                                         Hash Cond: (n2_2.nuts_hk = l12_2.child_nuts_hk)
+                                                         Buffers: shared hit=140
+                                                         ->  Hash Left Join  (cost=181.78..229.96 rows=401 width=74) (actual time=7.804..12.655 rows=401 loops=1)
+                                                               Hash Cond: (n2_2.nuts_hk = sn2_2.nuts_hk)
+                                                               Buffers: shared hit=122
+                                                               ->  Hash Left Join  (cost=153.57..196.23 rows=401 width=74) (actual time=6.869..11.104 rows=401 loops=1)
+                                                                     Hash Cond: (l23_2.parent_nuts_hk = n2_2.nuts_hk)
+                                                                     Buffers: shared hit=104
+                                                                     ->  Hash Left Join  (cost=136.35..177.95 rows=401 width=74) (actual time=6.046..9.751 rows=401 loops=1)
+                                                                           Hash Cond: (n3_2.nuts_hk = l23_2.child_nuts_hk)
+                                                                           Buffers: shared hit=97
+                                                                           ->  Hash Left Join  (cost=108.50..144.73 rows=401 width=74) (actual time=4.857..8.029 rows=401 loops=1)
+                                                                                 Hash Cond: (n3_2.nuts_hk = sn3_2.nuts_hk)
+                                                                                 Buffers: shared hit=79
+                                                                                 ->  Hash Left Join  (cost=80.28..111.00 rows=401 width=74) (actual time=3.753..6.421 rows=401 loops=1)
+                                                                                       Hash Cond: (lgn_2.nuts_hk = n3_2.nuts_hk)
+                                                                                       Buffers: shared hit=61
+                                                                                       ->  Hash Left Join  (cost=63.07..92.72 rows=401 width=74) (actual time=2.869..5.048 rows=401 loops=1)
+                                                                                             Hash Cond: (g_6.geography_hk = sba_2.geography_hk)
+                                                                                             Buffers: shared hit=54
+                                                                                             ->  Hash Right Join  (cost=43.05..67.18 rows=401 width=139) (actual time=1.945..3.646 rows=401 loops=1)
+                                                                                                   Hash Cond: (lgn_2.geography_hk = g_6.geography_hk)
+                                                                                                   Buffers: shared hit=43
+                                                                                                   ->  Hash Right Join  (cost=27.02..50.10 rows=401 width=130) (actual time=1.167..2.316 rows=401 loops=1)
+                                                                                                         Hash Cond: (sm_2.geography_nuts_hk = lgn_2.geography_nuts_hk)
+                                                                                                         Buffers: shared hit=36
+                                                                                                         ->  Seq Scan on sat_geography_nuts_mapping sm_2  (cost=0.00..22.01 rows=401 width=65) (actual time=0.020..0.481 rows=401 loops=1)
+                                                                                                               Filter: (load_end_dts IS NULL)
+                                                                                                               Buffers: shared hit=18
+                                                                                                         ->  Hash  (cost=22.01..22.01 rows=401 width=195) (actual time=1.057..1.058 rows=401 loops=1)
+                                                                                                               Buckets: 1024  Batches: 1  Memory Usage: 97kB
+                                                                                                               Buffers: shared hit=18
+                                                                                                               ->  Seq Scan on link_geography_nuts lgn_2  (cost=0.00..22.01 rows=401 width=195) (actual time=0.030..0.366 rows=401 loops=1)
+                                                                                                                     Buffers: shared hit=18
+                                                                                                   ->  Hash  (cost=11.01..11.01 rows=401 width=74) (actual time=0.672..0.673 rows=401 loops=1)
+                                                                                                         Buckets: 1024  Batches: 1  Memory Usage: 50kB
+                                                                                                         Buffers: shared hit=7
+                                                                                                         ->  Seq Scan on hub_geography g_6  (cost=0.00..11.01 rows=401 width=74) (actual time=0.014..0.206 rows=401 loops=1)
+                                                                                                               Buffers: shared hit=7
+                                                                                             ->  Hash  (cost=15.01..15.01 rows=401 width=65) (actual time=0.833..0.835 rows=401 loops=1)
+                                                                                                   Buckets: 1024  Batches: 1  Memory Usage: 46kB
+                                                                                                   Buffers: shared hit=11
+                                                                                                   ->  Seq Scan on sat_geography_ba sba_2  (cost=0.00..15.01 rows=401 width=65) (actual time=0.016..0.267 rows=401 loops=1)
+                                                                                                         Filter: (load_end_dts IS NULL)
+                                                                                                         Buffers: shared hit=11
+                                                                                       ->  Hash  (cost=11.54..11.54 rows=454 width=65) (actual time=0.797..0.798 rows=454 loops=1)
+                                                                                             Buckets: 1024  Batches: 1  Memory Usage: 52kB
+                                                                                             Buffers: shared hit=7
+                                                                                             ->  Seq Scan on hub_nuts n3_2  (cost=0.00..11.54 rows=454 width=65) (actual time=0.043..0.246 rows=454 loops=1)
+                                                                                                   Buffers: shared hit=7
+                                                                                 ->  Hash  (cost=22.54..22.54 rows=454 width=65) (actual time=1.016..1.018 rows=454 loops=1)
+                                                                                       Buckets: 1024  Batches: 1  Memory Usage: 52kB
+                                                                                       Buffers: shared hit=18
+                                                                                       ->  Seq Scan on sat_nuts sn3_2  (cost=0.00..22.54 rows=454 width=65) (actual time=0.027..0.503 rows=454 loops=1)
+                                                                                             Filter: (load_end_dts IS NULL)
+                                                                                             Buffers: shared hit=18
+                                                                           ->  Hash  (cost=22.38..22.38 rows=438 width=130) (actual time=1.101..1.103 rows=438 loops=1)
+                                                                                 Buckets: 1024  Batches: 1  Memory Usage: 78kB
+                                                                                 Buffers: shared hit=18
+                                                                                 ->  Seq Scan on link_nuts_hierarchy l23_2  (cost=0.00..22.38 rows=438 width=130) (actual time=0.024..0.390 rows=438 loops=1)
+                                                                                       Buffers: shared hit=18
+                                                                     ->  Hash  (cost=11.54..11.54 rows=454 width=65) (actual time=0.721..0.723 rows=454 loops=1)
+                                                                           Buckets: 1024  Batches: 1  Memory Usage: 52kB
+                                                                           Buffers: shared hit=7
+                                                                           ->  Seq Scan on hub_nuts n2_2  (cost=0.00..11.54 rows=454 width=65) (actual time=0.017..0.205 rows=454 loops=1)
+                                                                                 Buffers: shared hit=7
+                                                               ->  Hash  (cost=22.54..22.54 rows=454 width=65) (actual time=0.838..0.839 rows=454 loops=1)
+                                                                     Buckets: 1024  Batches: 1  Memory Usage: 52kB
+                                                                     Buffers: shared hit=18
+                                                                     ->  Seq Scan on sat_nuts sn2_2  (cost=0.00..22.54 rows=454 width=65) (actual time=0.016..0.288 rows=454 loops=1)
+                                                                           Filter: (load_end_dts IS NULL)
+                                                                           Buffers: shared hit=18
+                                                         ->  Hash  (cost=22.38..22.38 rows=438 width=130) (actual time=0.921..0.923 rows=438 loops=1)
+                                                               Buckets: 1024  Batches: 1  Memory Usage: 78kB
+                                                               Buffers: shared hit=18
+                                                               ->  Seq Scan on link_nuts_hierarchy l12_2  (cost=0.00..22.38 rows=438 width=130) (actual time=0.016..0.284 rows=438 loops=1)
+                                                                     Buffers: shared hit=18
+                                                   ->  Hash  (cost=11.54..11.54 rows=454 width=65) (actual time=0.908..0.909 rows=454 loops=1)
+                                                         Buckets: 1024  Batches: 1  Memory Usage: 52kB
+                                                         Buffers: shared hit=7
+                                                         ->  Seq Scan on hub_nuts n1_2  (cost=0.00..11.54 rows=454 width=65) (actual time=0.016..0.298 rows=454 loops=1)
+                                                               Buffers: shared hit=7
+                                             ->  Hash  (cost=22.54..22.54 rows=454 width=65) (actual time=0.799..0.801 rows=454 loops=1)
+                                                   Buckets: 1024  Batches: 1  Memory Usage: 52kB
+                                                   Buffers: shared hit=18
+                                                   ->  Seq Scan on sat_nuts sn1_2  (cost=0.00..22.54 rows=454 width=65) (actual time=0.017..0.287 rows=454 loops=1)
+                                                         Filter: (load_end_dts IS NULL)
+                                                         Buffers: shared hit=18
+                                       ->  Hash  (cost=11.01..11.01 rows=401 width=74) (actual time=0.676..0.677 rows=401 loops=1)
+                                             Buckets: 1024  Batches: 1  Memory Usage: 50kB
+                                             Buffers: shared hit=7
+                                             ->  Seq Scan on hub_geography g_5  (cost=0.00..11.01 rows=401 width=74) (actual time=0.030..0.231 rows=401 loops=1)
+                                                   Buffers: shared hit=7
+               ->  Index Scan using uq_dim_geography on dim_geography dg  (cost=0.27..0.29 rows=1 width=19) (actual time=0.084..0.084 rows=1 loops=41313)
+                     Index Cond: (((geography_system)::text = (('BA'::character varying))::text) AND ((geography_code)::text = (g.ags)::text))
+                     Buffers: shared hit=123939
+         ->  Index Scan using dim_period_period_code_key on dim_period dp  (cost=0.17..0.19 rows=1 width=17) (actual time=0.023..0.023 rows=1 loops=41313)
+               Index Cond: ((period_code)::text = CASE WHEN ((('ANNUAL'::character varying))::text = 'DECEMBER'::text) THEN (('M:'::text || (((EXTRACT(year FROM s.period))::integer))::text) || '-12'::text) ELSE ('Y:'::text || (((EXTRACT(year FROM s.period))::integer))::text) END)
+               Buffers: shared hit=82626
+ Planning:
+   Buffers: shared hit=1989
+ Planning Time: 176.857 ms
+ Execution Time: 1114326.855 ms
+(480 rows)
+
+Time: 1114549.048 ms (18:34.549)
+ROLLBACK
+Time: 2.348 ms
+BEGIN
+Time: 0.318 ms
+                                                                               QUERY PLAN                                                                               
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Insert on fact_labour_market  (cost=48.80..8421.60 rows=0 width=0) (actual time=27960.682..27960.696 rows=0 loops=1)
+   Conflict Resolution: UPDATE
+   Conflict Arbiter Indexes: uq_fact_labour_market_grain
+   Tuples Inserted: 0
+   Conflicting Tuples: 174836
+   Buffers: shared hit=2984515 dirtied=7800
+   ->  Hash Join  (cost=48.80..8421.60 rows=23778 width=321) (actual time=20.559..7891.712 rows=174836 loops=1)
+         Hash Cond: (('M:'::text || to_char((s.period)::timestamp with time zone, 'YYYY-MM'::text)) = (dp.period_code)::text)
+         Buffers: shared hit=177236
+         ->  Nested Loop  (cost=39.86..8161.68 rows=23778 width=60) (actual time=2.495..4104.307 rows=174836 loops=1)
+               Buffers: shared hit=2397
+               ->  Seq Scan on dim_source ds  (cost=0.00..1.02 rows=1 width=8) (actual time=0.067..0.075 rows=1 loops=1)
+                     Filter: ((source_code)::text = 'BA'::text)
+                     Rows Removed by Filter: 1
+                     Buffers: shared hit=1
+               ->  Hash Join  (cost=39.86..7922.88 rows=23778 width=52) (actual time=2.418..3899.938 rows=174836 loops=1)
+                     Hash Cond: (("*VALUES*".column1)::text = (di.indicator_code)::text)
+                     Buffers: shared hit=2396
+                     ->  Nested Loop  (cost=38.74..7220.31 rows=166444 width=76) (actual time=2.295..3345.684 rows=174836 loops=1)
+                           Buffers: shared hit=2395
+                           ->  Hash Join  (cost=38.73..3862.87 rows=83222 width=28) (actual time=2.203..1004.138 rows=94636 loops=1)
+                                 Hash Cond: ((g.ags)::text = (dg.geography_code)::text)
+                                 Buffers: shared hit=2395
+                                 ->  Hash Join  (cost=16.02..3589.43 rows=94636 width=29) (actual time=0.929..744.460 rows=94636 loops=1)
+                                       Hash Cond: (s.geography_hk = g.geography_hk)
+                                       Buffers: shared hit=2383
+                                       ->  Seq Scan on sat_ba_labour_market s  (cost=0.00..3322.36 rows=94636 width=85) (actual time=0.019..268.310 rows=94636 loops=1)
+                                             Filter: (load_end_dts IS NULL)
+                                             Buffers: shared hit=2376
+                                       ->  Hash  (cost=11.01..11.01 rows=401 width=74) (actual time=0.862..0.865 rows=401 loops=1)
+                                             Buckets: 1024  Batches: 1  Memory Usage: 50kB
+                                             Buffers: shared hit=7
+                                             ->  Seq Scan on hub_geography g  (cost=0.00..11.01 rows=401 width=74) (actual time=0.022..0.358 rows=401 loops=1)
+                                                   Buffers: shared hit=7
+                                 ->  Hash  (cost=17.70..17.70 rows=401 width=16) (actual time=1.177..1.178 rows=401 loops=1)
+                                       Buckets: 1024  Batches: 1  Memory Usage: 28kB
+                                       Buffers: shared hit=12
+                                       ->  Seq Scan on dim_geography dg  (cost=0.00..17.70 rows=401 width=16) (actual time=0.632..0.896 rows=401 loops=1)
+                                             Filter: ((geography_system)::text = 'BA'::text)
+                                             Rows Removed by Filter: 55
+                                             Buffers: shared hit=12
+                           ->  Memoize  (cost=0.01..0.04 rows=2 width=64) (actual time=0.011..0.020 rows=2 loops=94636)
+                                 Cache Key: s.arbeitslose, s.unterbeschaeftigung
+                                 Cache Mode: binary
+                                 Hits: 32041  Misses: 62595  Evictions: 21651  Overflows: 0  Memory Usage: 8193kB
+                                 ->  Values Scan on "*VALUES*"  (cost=0.00..0.03 rows=2 width=64) (actual time=0.008..0.017 rows=2 loops=62595)
+                                       Filter: (column2 IS NOT NULL)
+                                       Rows Removed by Filter: 0
+                     ->  Hash  (cost=1.10..1.10 rows=1 width=226) (actual time=0.083..0.084 rows=6 loops=1)
+                           Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                           Buffers: shared hit=1
+                           ->  Seq Scan on dim_indicator di  (cost=0.00..1.10 rows=1 width=226) (actual time=0.025..0.036 rows=6 loops=1)
+                                 Filter: (((source_code)::text = 'BA'::text) AND ((unit)::text = 'PERSONS'::text))
+                                 Rows Removed by Filter: 1
+                                 Buffers: shared hit=1
+         ->  Hash  (cost=5.64..5.64 rows=264 width=17) (actual time=0.311..0.312 rows=264 loops=1)
+               Buckets: 1024  Batches: 1  Memory Usage: 21kB
+               Buffers: shared hit=3
+               ->  Seq Scan on dim_period dp  (cost=0.00..5.64 rows=264 width=17) (actual time=0.052..0.158 rows=264 loops=1)
+                     Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=19 read=2
+ Planning Time: 6.839 ms
+ Execution Time: 27962.017 ms
+(64 rows)
+
+Time: 27973.769 ms (00:27.974)
+ROLLBACK
+Time: 0.378 ms
