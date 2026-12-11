@@ -130,7 +130,7 @@ Consumption views are provided for Apache Superset.
 ## 6. Project Structure
 
 ```text
-labour-market-dwh/
+labour-market-data-platform/
 ├── dags/
 │   └── labour_market_pipeline.py
 ├── data/
