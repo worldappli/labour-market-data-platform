@@ -192,8 +192,8 @@ Additional SQL execution-plan and signature evidence is maintained in the test f
 ### Clone the repository
 
 ```bash
-git clone https://github.com/worldappli/labour-market-dwh.git
-cd labour-market-dwh
+git clone https://github.com/worldappli/labour-market-data-platform.git
+cd labour-market-data-platform
 ```
 
 ### Configure environment variables
